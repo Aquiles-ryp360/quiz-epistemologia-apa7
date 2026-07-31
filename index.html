@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz de Fundamentos Epistemológicos y APA 7</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172234;
+      --muted: #627086;
+      --paper: #ffffff;
+      --page: #edf2f7;
+      --primary: #2457a6;
+      --primary-dark: #173b73;
+      --line: #d7e0eb;
+      --ok: #157347;
+      --ok-bg: #e8f6ef;
+      --bad: #b42318;
+      --bad-bg: #fff0ee;
+      --warn: #8a5700;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(145deg, #eaf0f8, #f8fafc 48%, #e8eef7);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+    }
+
+    main {
+      width: min(780px, calc(100% - 28px));
+      margin: 24px auto 48px;
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 14px 40px rgba(25, 51, 84, .10);
+      overflow: hidden;
+    }
+
+    header {
+      color: #fff;
+      padding: 26px 24px 24px;
+      background: linear-gradient(130deg, #173b73, #2e67bd);
+    }
+
+    h1 { margin: 0 0 8px; font-size: clamp(1.45rem, 5vw, 2.1rem); line-height: 1.15; }
+    header p { margin: 0; color: #dbe8fb; line-height: 1.45; }
+    .content { padding: 22px; }
+    .hidden { display: none !important; }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    label.control-label { display: block; color: var(--muted); font-size: .9rem; margin-bottom: 6px; }
+
+    select, button {
+      font: inherit;
+      border-radius: 10px;
+    }
+
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid #bfcada;
+    }
+
+    button {
+      min-height: 44px;
+      border: 0;
+      padding: 10px 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.primary { color: #fff; background: var(--primary); }
+    button.primary:hover { background: var(--primary-dark); }
+    button.secondary { color: var(--primary-dark); background: #e8eff9; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+
+    .source-note {
+      margin: 18px 0 0;
+      padding: 13px 15px;
+      color: #435269;
+      background: #f4f7fb;
+      border-left: 4px solid #7396c9;
+      border-radius: 6px 10px 10px 6px;
+      line-height: 1.45;
+      font-size: .92rem;
+    }
+
+    .topline { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .9rem; }
+    .progress { height: 8px; background: #e3eaf3; border-radius: 999px; margin: 10px 0 23px; overflow: hidden; }
+    .progress > div { height: 100%; width: 0; background: linear-gradient(90deg, #2e67bd, #4a8ad8); transition: width .25s ease; }
+    .tag { display: inline-block; padding: 4px 9px; color: #24518f; background: #eaf1fb; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+    #questionText { font-size: 1.15rem; line-height: 1.48; margin: 13px 0 18px; }
+
+    .option {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 10px;
+      align-items: start;
+      margin: 10px 0;
+      padding: 13px;
+      border: 1px solid #ccd6e3;
+      border-radius: 12px;
+      cursor: pointer;
+      line-height: 1.4;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+
+    .option:hover { background: #f5f8fc; border-color: #91a8c8; transform: translateY(-1px); }
+    .option:has(input:checked) { background: #eaf2ff; border-color: #4f79b7; box-shadow: 0 0 0 2px rgba(46, 103, 189, .11); }
+    .option input { margin: 3px 0 0; accent-color: var(--primary); }
+    .nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 24px; }
+    .nav-right { display: flex; gap: 10px; }
+    .notice { min-height: 22px; margin-top: 10px; color: var(--warn); font-size: .9rem; }
+
+    .scorebox {
+      text-align: center;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #f7faff;
+    }
+
+    .score { color: var(--primary-dark); font-size: 2.2rem; font-weight: 800; }
+    .scorebox h2 { margin: 5px 0; }
+    .breakdown { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; color: var(--muted); margin-top: 10px; }
+    .review-title { margin: 26px 0 13px; }
+    .review-card { margin: 13px 0; padding: 15px; border: 1px solid var(--line); border-radius: 12px; }
+    .review-card.correct { border-left: 5px solid var(--ok); }
+    .review-card.incorrect { border-left: 5px solid var(--bad); }
+    .review-card h3 { margin: 7px 0 10px; font-size: 1rem; line-height: 1.4; }
+    .review-card p { margin: 7px 0; line-height: 1.45; }
+    .answer-ok { color: var(--ok); background: var(--ok-bg); padding: 8px 10px; border-radius: 8px; }
+    .answer-bad { color: var(--bad); background: var(--bad-bg); padding: 8px 10px; border-radius: 8px; }
+    .explanation { color: #46566d; }
+    .restart { width: 100%; margin-top: 20px; }
+
+    @media (max-width: 560px) {
+      main { width: min(100% - 16px, 780px); margin-top: 8px; }
+      .panel { border-radius: 14px; }
+      header, .content { padding: 19px 16px; }
+      .setup-grid { grid-template-columns: 1fr; }
+      .setup-grid button { width: 100%; }
+      .nav { align-items: stretch; }
+      .nav-right { flex: 1; }
+      .nav-right button { flex: 1; padding-inline: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="panel">
+      <header>
+        <h1>Quiz de Fundamentos Epistemológicos y APA 7</h1>
+        <p>Preguntas de análisis, comparación y aplicación basadas en los dos últimos documentos publicados en el grupo.</p>
+      </header>
+
+      <div class="content">
+        <section id="setup">
+          <div class="setup-grid">
+            <div>
+              <label class="control-label" for="amount">Extensión del intento</label>
+              <select id="amount">
+                <option value="10">Rápido: 10 preguntas</option>
+                <option value="20" selected>Completo: 20 preguntas</option>
+                <option value="34">Banco total: 34 preguntas</option>
+              </select>
+            </div>
+            <button class="primary" id="startBtn">Comenzar</button>
+          </div>
+          <p class="source-note"><strong>Dinámica:</strong> las preguntas y alternativas cambian de orden en cada intento. La clave y las explicaciones aparecen solamente después de calificar.</p>
+        </section>
+
+        <section id="quiz" class="hidden">
+          <div class="topline">
+            <span id="counter"></span>
+            <span id="answered"></span>
+          </div>
+          <div class="progress"><div id="progressBar"></div></div>
+          <span class="tag" id="category"></span>
+          <h2 id="questionText"></h2>
+          <div id="options"></div>
+          <div class="notice" id="notice"></div>
+          <div class="nav">
+            <button class="secondary" id="prevBtn">Anterior</button>
+            <div class="nav-right">
+              <button class="secondary" id="nextBtn">Siguiente</button>
+              <button class="primary hidden" id="finishBtn">Calificar</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="results" class="hidden">
+          <div class="scorebox">
+            <div class="score" id="score"></div>
+            <h2 id="resultTitle"></h2>
+            <p id="resultMessage"></p>
+            <div class="breakdown" id="breakdown"></div>
+          </div>
+          <h2 class="review-title">Revisión razonada</h2>
+          <div id="review"></div>
+          <button class="primary restart" id="restartBtn">Nuevo intento</button>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const bank = [
+      {
+        c: "Epistemología e investigación",
+        q: "Un equipo acepta como evidencia principal únicamente datos observables, mediciones repetibles y contrastación empírica. ¿Qué paradigma orienta con mayor coherencia su investigación?",
+        a: "Positivista, porque prioriza observación, medición y verificación empírica.",
+        o: ["Interpretativo, porque reconstruye los significados atribuidos por los participantes.", "Crítico, porque vincula conocimiento con emancipación y transformación social.", "Racionalista, porque deduce los resultados sin depender de observaciones."],
+        e: "El documento caracteriza al paradigma positivista por privilegiar la observación, la medición y la verificación empírica."
+      },
+      {
+        c: "Epistemología e investigación",
+        q: "Una investigación analiza cómo una política educativa reproduce desigualdades y, junto con la comunidad, busca modificar esa situación. ¿Cuál es el encuadre epistemológico más consistente?",
+        a: "Paradigma crítico: explica las estructuras y orienta una transformación emancipadora.",
+        o: ["Paradigma positivista: reduce el problema a regularidades medibles sin intervenir.", "Paradigma interpretativo: comprende significados, pero excluye deliberadamente toda transformación.", "Escepticismo: suspende cualquier juicio porque no existe evidencia concluyente."],
+        e: "El paradigma crítico no se limita a describir: vincula explicación, reflexión y transformación de estructuras sociales."
+      },
+      {
+        c: "Filosofía de la ciencia",
+        q: "¿Cuál de estas prácticas expresa mejor el criterio de cientificidad defendido por Popper?",
+        a: "Formular una predicción arriesgada y precisar qué resultado empírico obligaría a rechazarla.",
+        o: ["Acumular solo observaciones compatibles hasta declarar definitivamente verdadera la teoría.", "Proteger la teoría con explicaciones auxiliares cada vez que aparece un dato adverso.", "Aceptar la teoría porque coincide con la opinión de la mayoría de especialistas."],
+        e: "Para Popper, una teoría científica debe ser falsable: tiene que exponerse a pruebas capaces de refutarla."
+      },
+      {
+        c: "Filosofía de la ciencia",
+        q: "Durante años, una comunidad científica intenta resolver anomalías con su marco habitual. Cuando esas anomalías se acumulan, adopta otro marco que redefine problemas y soluciones. ¿Qué lectura corresponde a Kuhn?",
+        a: "Se produjo una crisis seguida de un cambio de paradigma, no una mera acumulación lineal de datos.",
+        o: ["La teoría anterior quedó lógicamente demostrada al incorporar excepciones.", "Se aplicó la duda metódica hasta alcanzar una verdad absolutamente indudable.", "Se confirmó que toda ciencia progresa exclusivamente por inducción enumerativa."],
+        e: "Kuhn describe revoluciones científicas en las que un paradigma en crisis es reemplazado por otro que reorganiza la interpretación de los fenómenos."
+      },
+      {
+        c: "Filosofía clásica",
+        q: "¿Qué cambio intelectual representa con mayor precisión el tránsito del mythos al logos?",
+        a: "Sustituir relatos míticos como explicación suficiente por argumentos racionales y observación de la naturaleza.",
+        o: ["Abandonar toda reflexión sobre el cosmos para estudiar únicamente la conducta individual.", "Reemplazar la experiencia sensible por la aceptación exclusiva de verdades reveladas.", "Convertir la retórica persuasiva en el único criterio para decidir qué es verdadero."],
+        e: "El paso del mythos al logos marca la búsqueda de explicaciones naturales, racionales y argumentadas."
+      },
+      {
+        c: "Filosofía clásica",
+        q: "Dos investigadores discrepan: uno considera el cambio constitutivo de la realidad; el otro sostiene que el ser verdadero es único e inmutable. ¿Qué pareja reproduce esa oposición?",
+        a: "Heráclito y Parménides.",
+        o: ["Sócrates y Protágoras.", "Platón y Aristóteles.", "Epicuro y Zenón de Citio."],
+        e: "Heráclito subraya el devenir permanente; Parménides distingue el ser inmutable de las apariencias cambiantes."
+      },
+      {
+        c: "Filosofía clásica",
+        q: "Un docente no comunica una conclusión; encadena preguntas para que el estudiante detecte contradicciones y formule por sí mismo una respuesta más sólida. ¿Qué método recrea?",
+        a: "La mayéutica socrática.",
+        o: ["La suspensión escéptica del juicio.", "La demostración geométrica de Spinoza.", "La clasificación empírica aristotélica."],
+        e: "La mayéutica usa el diálogo y el cuestionamiento sistemático para que el interlocutor descubra y examine sus propias ideas."
+      },
+      {
+        c: "Filosofía clásica",
+        q: "¿Qué contraste entre Platón y Aristóteles es más fiel al documento?",
+        a: "Platón sitúa el conocimiento pleno en lo inteligible; Aristóteles sistematiza la lógica y estudia la naturaleza mediante observación y clasificación.",
+        o: ["Platón funda el empirismo experimental; Aristóteles rechaza que la lógica contribuya al conocimiento.", "Platón sostiene que todo cambia; Aristóteles identifica el ápeiron como origen del cosmos.", "Platón reduce la verdad a retórica; Aristóteles afirma que conocer es recordar Ideas innatas."],
+        e: "El texto vincula a Platón con la Teoría de las Ideas y a Aristóteles con la lógica formal, las causas y la observación de seres naturales."
+      },
+      {
+        c: "Filosofía medieval",
+        q: "Un autor reúne afirmaciones doctrinales incompatibles y las somete a preguntas, objeciones y respuestas para depurar el razonamiento. ¿A quién y a qué tradición se aproxima?",
+        a: "A Pedro Abelardo y al método que desembocó en la discusión escolástica.",
+        o: ["A San Isidoro y a la compilación enciclopédica sin confrontación de argumentos.", "A Avicena y a la observación clínica como única vía de conocimiento.", "A San Francisco y a la contemplación ética de la naturaleza."],
+        e: "En Sic et Non, Abelardo confrontó opiniones contradictorias; esta práctica influyó en el método de quaestio y disputatio."
+      },
+      {
+        c: "Filosofía medieval",
+        q: "¿Qué combinación articula correctamente dos aportes metodológicos medievales distintos?",
+        a: "Roger Bacon: observación, experimento y matemática; Ockham: preferencia por la explicación suficiente más simple.",
+        o: ["Roger Bacon: argumento ontológico; Ockham: conciliación sistemática entre Aristóteles y cristianismo.", "Roger Bacon: traducción de la lógica aristotélica; Ockham: clasificación clínica de enfermedades.", "Roger Bacon: teoría de la ley natural; Ockham: método de Sic et Non."],
+        e: "Roger Bacon anticipa rasgos del método experimental y la navaja de Ockham funciona como criterio de parsimonia."
+      },
+      {
+        c: "Filosofía moderna",
+        q: "Un científico reúne muchos casos particulares antes de proponer una ley; otro parte de principios claros y deriva consecuencias siguiendo reglas. ¿Qué métodos representan, respectivamente?",
+        a: "Inducción de Bacon y deducción racional de Descartes.",
+        o: ["Duda cartesiana y empirismo crítico de Hume.", "Método geométrico de Spinoza y tabula rasa de Locke.", "Trascendental de Kant y razón suficiente de Leibniz."],
+        e: "Bacon formula leyes generales desde observaciones; Descartes construye deductivamente desde fundamentos considerados ciertos."
+      },
+      {
+        c: "Filosofía moderna",
+        q: "Según Locke, ¿cuál es la reconstrucción más adecuada de cómo una persona forma la idea compleja de “mesa”?",
+        a: "Recibe cualidades por sensación, reflexiona sobre operaciones mentales y combina ideas simples en una idea compleja.",
+        o: ["Recuerda una Idea perfecta previa a toda experiencia y descarta los datos sensibles.", "Deduce la mesa desde un axioma innato sin intervención de percepción alguna.", "Adopta el concepto porque el uso lingüístico determina por completo el objeto percibido."],
+        e: "Locke niega ideas innatas desarrolladas: sensación y reflexión proporcionan ideas simples que la mente compara y combina."
+      },
+      {
+        c: "Filosofía moderna",
+        q: "Después de observar repetidamente que A es seguido por B, alguien afirma que A necesariamente produce B. ¿Qué objeción formularía Hume?",
+        a: "La necesidad causal no se demuestra racionalmente; la expectativa se forma por hábito a partir de la repetición.",
+        o: ["La causalidad es una Idea eterna accesible únicamente mediante reminiscencia.", "La conexión está garantizada porque toda proposición empírica es infalsable.", "La relación es válida solo si fue elegida tras un velo de ignorancia."],
+        e: "Hume cuestiona que la conexión necesaria causa-efecto pueda probarse; nuestra expectativa proviene de la costumbre."
+      },
+      {
+        c: "Filosofía moderna",
+        q: "¿Cuál afirmación expresa la solución kantiana al conflicto entre racionalismo y empirismo?",
+        a: "El conocimiento comienza con la experiencia, pero el sujeto la organiza mediante estructuras y categorías racionales.",
+        o: ["La experiencia basta por sí sola y la mente se limita a copiar pasivamente sus contenidos.", "La razón produce conocimiento del mundo sin necesitar ningún material sensible.", "La validez depende exclusivamente del consenso histórico de una comunidad científica."],
+        e: "Kant combina el material de la sensibilidad con las formas y categorías del entendimiento, y examina sus condiciones de posibilidad."
+      },
+      {
+        c: "Filosofía contemporánea",
+        q: "Un análisis explica cambios jurídicos y culturales a partir de la organización del trabajo, la propiedad y el conflicto entre clases. ¿Qué enfoque aplica?",
+        a: "Materialismo histórico y dialéctico de Marx.",
+        o: ["Fenomenología trascendental de Husserl.", "Constructivismo político de Rawls.", "Análisis de juegos del lenguaje de Wittgenstein."],
+        e: "Marx coloca las condiciones materiales y las relaciones de producción en el centro del cambio histórico."
+      },
+      {
+        c: "Filosofía contemporánea",
+        q: "Ante un valor presentado como universal, un investigador pregunta por su origen, por quién lo produjo y por los intereses que expresa. ¿Qué método está usando principalmente?",
+        a: "La genealogía de Nietzsche.",
+        o: ["La epoché de Husserl.", "El falsacionismo de Popper.", "La acción comunicativa de Habermas."],
+        e: "La genealogía nietzscheana rastrea la procedencia histórica de valores e ideas y las fuerzas que expresan."
+      },
+      {
+        c: "Filosofía contemporánea",
+        q: "Para estudiar la vivencia del miedo, una investigadora pone entre paréntesis sus supuestos sobre si el peligro existe y describe cómo el fenómeno aparece a la conciencia. ¿Qué procedimiento aplica?",
+        a: "La epoché dentro del método fenomenológico de Husserl.",
+        o: ["La duda metódica de Descartes para negar definitivamente el mundo externo.", "La deconstrucción de Derrida para invertir una oposición jerárquica.", "La arqueología de Foucault para reconstruir reglas discursivas institucionales."],
+        e: "La epoché suspende provisionalmente juicios sobre la existencia externa para describir la aparición del fenómeno a la conciencia."
+      },
+      {
+        c: "Filosofía contemporánea",
+        q: "¿Qué añade la fenomenología hermenéutica de Heidegger frente a una descripción fenomenológica centrada solo en cómo aparece la experiencia?",
+        a: "Interpreta la existencia concreta del Dasein para comprender el sentido del ser.",
+        o: ["Reduce el ser humano a relaciones mecánicas deducibles como figuras geométricas.", "Reemplaza la interpretación por la recopilación neutral de impresiones sensibles.", "Evalúa teorías únicamente según la posibilidad de una refutación experimental."],
+        e: "Heidegger combina fenomenología e interpretación y sitúa la pregunta por el ser y el Dasein en el centro."
+      },
+      {
+        c: "Filosofía contemporánea",
+        q: "Una disputa desaparece al advertir que dos grupos usan la misma palabra dentro de prácticas diferentes. ¿Qué tesis del segundo Wittgenstein permite entenderlo?",
+        a: "El significado depende del uso de la palabra en un juego de lenguaje y un contexto.",
+        o: ["Toda proposición representa un hecho mediante una correspondencia fija e invariable.", "Los conceptos válidos derivan necesariamente de categorías universales a priori.", "Cada palabra nombra una esencia independiente de cualquier práctica social."],
+        e: "En su segunda etapa, Wittgenstein vincula significado, uso y contexto; el análisis disuelve confusiones conceptuales."
+      },
+      {
+        c: "Filosofía contemporánea",
+        q: "¿Qué secuencia refleja mejor la dinámica de investigación propuesta por Popper?",
+        a: "Problema → conjetura → prueba crítica → intento de refutación → nueva teoría.",
+        o: ["Sensación → idea simple → combinación → certeza definitiva.", "Axioma → definición → proposición → confirmación por autoridad.", "Anomalía → consenso político → suspensión del juicio → paradigma inmutable."],
+        e: "El racionalismo crítico avanza mediante problemas, hipótesis sometidas a pruebas severas y corrección de errores."
+      },
+      {
+        c: "Filosofía contemporánea",
+        q: "Una persona afirma: “No elegí nada; simplemente dejé que otros decidieran por mí”. ¿Qué respondería Sartre según el documento?",
+        a: "Evitar decidir ya constituye una elección, por lo que no elimina la responsabilidad.",
+        o: ["La decisión carece de importancia porque una esencia previa determina todos sus actos.", "Solo existe responsabilidad cuando la elección ocurre en un espacio político público.", "La libertad se anula siempre que intervienen condiciones sociales o históricas."],
+        e: "Para Sartre, la existencia precede a la esencia y aun la evasión de la elección compromete libertad y responsabilidad."
+      },
+      {
+        c: "Filosofía contemporánea",
+        q: "En la distinción de Arendt, ¿cuál actividad corresponde mejor a ciudadanos que deliberan públicamente y comienzan un proyecto común?",
+        a: "Acción, porque implica interacción política entre personas libres y plurales.",
+        o: ["Labor, porque reproduce de forma cíclica las condiciones biológicas de supervivencia.", "Trabajo, porque fabrica objetos relativamente duraderos para el mundo humano.", "Contemplación, porque suspende toda participación para alcanzar imparcialidad."],
+        e: "Arendt distingue labor, trabajo y acción; la acción se despliega entre personas en el espacio público."
+      },
+      {
+        c: "Filosofía contemporánea",
+        q: "Un estudio examina cómo escuela, hospital y cárcel clasifican sujetos, normalizan conductas y producen saberes. ¿Qué enfoque se ajusta mejor?",
+        a: "Genealogía del poder de Foucault, centrada en la relación poder–saber–sujeto.",
+        o: ["Genealogía moral de Nietzsche, limitada al origen etimológico de los valores.", "Constructivismo de Rawls, centrado en escoger principios sin conocer privilegios.", "Racionalismo de Leibniz, basado en la razón suficiente y el cálculo."],
+        e: "Foucault analiza cómo el poder circula por instituciones, crea normas, saberes y formas de subjetividad."
+      },
+      {
+        c: "Filosofía contemporánea",
+        q: "Dos participantes dialogan: uno busca que el otro acepte una decisión ya tomada; el segundo intenta justificar pretensiones y alcanzar comprensión compartida. ¿Cómo los distinguiría Habermas?",
+        a: "El primero actúa estratégicamente; el segundo se orienta a la acción comunicativa.",
+        o: ["El primero practica epoché; el segundo aplica una deducción trascendental.", "El primero deconstruye; el segundo formula una conjetura falsable.", "El primero ejerce labor; el segundo transforma ideas simples en complejas."],
+        e: "La acción estratégica busca influir para obtener un resultado; la comunicativa busca entendimiento mediante argumentación."
+      },
+      {
+        c: "Filosofía contemporánea",
+        q: "Para decidir reglas de acceso a educación y salud, nadie sabe si nacerá con riqueza, discapacidad o ventaja social. ¿Qué función cumple ese desconocimiento en Rawls?",
+        a: "Favorece una elección imparcial de principios al operar como velo de ignorancia.",
+        o: ["Suspende la existencia externa de las instituciones para describir su aparición consciente.", "Elimina las diferencias materiales mediante una revolución de las relaciones de producción.", "Impide formular principios generales y obliga a limitarse a casos observables."],
+        e: "En la posición original, el velo de ignorancia impide diseñar reglas en beneficio de la propia condición conocida."
+      },
+      {
+        c: "Filosofía contemporánea",
+        q: "Un análisis identifica la oposición razón/emoción, muestra que el texto privilegia el primer término y revela dependencias que desestabilizan esa jerarquía. ¿Qué método describe?",
+        a: "La deconstrucción de Derrida.",
+        o: ["La inducción experimental de Bacon.", "La mayéutica de Sócrates.", "El método crítico-comunicativo de Habermas."],
+        e: "Deconstruir no es destruir: es examinar oposiciones, jerarquías, tensiones y supuestos internos del discurso."
+      },
+      {
+        c: "APA 7: conceptos",
+        q: "Una obra fue consultada para orientar el tema, pero ninguna idea suya aparece citada en el texto. Según la guía, ¿dónde corresponde registrarla?",
+        a: "En la bibliografía de fuentes consultadas, no en la lista de referencias del trabajo.",
+        o: ["En las referencias, porque toda fuente consultada debe figurar allí aunque no se cite.", "Como comunicación personal dentro del texto y también en las referencias.", "En una nota al pie, que sustituye cualquier entrada bibliográfica."],
+        e: "La guía distingue referencias —solo obras citadas— de bibliografía —fuentes consultadas que no fueron incorporadas como cita."
+      },
+      {
+        c: "APA 7: citación",
+        q: "Se reproducen literalmente 43 palabras de una obra paginada. ¿Qué presentación coincide con la guía revisada?",
+        a: "Cita en bloque con sangría, sin comillas ni cursiva; la fuente y la página se colocan después de la puntuación final.",
+        o: ["Cita integrada al párrafo entre comillas; la página es opcional si se menciona el año.", "Cita en bloque entre comillas y cursiva; la fuente se coloca antes del punto final.", "Paráfrasis con sangría; basta consignar el título de la obra sin autor ni año."],
+        e: "La guía fija el umbral en 40 palabras: desde 40 se utiliza bloque, sin comillas ni cursiva, con localizador."
+      },
+      {
+        c: "APA 7: citación",
+        q: "En una paráfrasis se reorganiza por completo una explicación ajena y no se conserva ninguna frase literal. ¿Qué obligación permanece?",
+        a: "Acreditar la fuente en el texto porque la idea sigue perteneciendo a otro autor.",
+        o: ["Usar comillas porque cualquier idea ajena se trata como reproducción textual.", "Omitir toda cita siempre que cambien el orden y la mayoría de las palabras.", "Añadir únicamente la fuente a la bibliografía, sin mención dentro del texto."],
+        e: "Parafrasear cambia la formulación, no la autoría intelectual; por eso también requiere una cita."
+      },
+      {
+        c: "APA 7: citación",
+        q: "Una obra de Bradley, Ramírez, Torres y León se cita dentro de un paréntesis. ¿Qué forma coincide con la tabla de la guía?",
+        a: "(Bradley et al., 1999)",
+        o: ["(Bradley, Ramírez, Torres y León, 1999)", "(Bradley y otros, 1999, et al.)", "(Bradley et. al, 1999)"],
+        e: "Para tres autores o más, la guía emplea el primer apellido seguido de “et al.” y el año."
+      },
+      {
+        c: "APA 7: fuentes",
+        q: "¿Qué dato distingue estructuralmente la referencia de un capítulo de libro frente a la referencia del libro completo?",
+        a: "Incluye el título del capítulo, la obra contenedora introducida por “En” y la paginación del capítulo.",
+        o: ["Sustituye siempre al autor del capítulo por el nombre de la editorial.", "Omite el año porque este se consigna únicamente en la cita dentro del texto.", "Reemplaza el título del libro por la ciudad de publicación y el número de colección."],
+        e: "La referencia de capítulo identifica la parte y luego el libro que la contiene, con responsable, edición cuando corresponda y páginas."
+      },
+      {
+        c: "APA 7: fuentes",
+        q: "¿Cuál conjunto de elementos caracteriza mejor la referencia de un artículo de revista según el documento?",
+        a: "Autor, año, título del artículo, revista, volumen, número, páginas y DOI o URL cuando corresponda.",
+        o: ["Autor, fecha completa, nombre del periódico, ciudad y fecha de recuperación obligatoria.", "Director, año, título, descriptor de película y estudio cinematográfico.", "Usuario, texto completo de la publicación, descriptor de red social y fecha de recuperación."],
+        e: "La guía diferencia el artículo académico por revista, volumen, número, páginas y DOI o URL."
+      },
+      {
+        c: "APA 7: trazabilidad",
+        q: "Al revisar un trabajo, aparecen nueve entradas en referencias, pero solo siete fuentes están citadas en el cuerpo. ¿Cuál corrección es coherente con la guía?",
+        a: "Citar en el texto las dos fuentes realmente utilizadas o retirarlas de referencias y tratarlas solo como bibliografía consultada.",
+        o: ["Mantener las nueve: la lista de referencias debe incluir todo material que el autor haya abierto.", "Eliminar las siete citadas y conservar únicamente las dos no citadas para evitar duplicación.", "Transformar las nueve entradas en notas al pie y suprimir toda lista final."],
+        e: "Debe existir correspondencia: cada referencia final tiene una cita en el texto y cada fuente citada debe poder identificarse en referencias."
+      },
+      {
+        c: "APA 7: autor institucional",
+        q: "Una institución con nombre largo será citada varias veces. ¿Qué procedimiento muestra la tabla de la guía?",
+        a: "Primera cita: nombre completo y sigla entre corchetes; citas posteriores: sigla y año.",
+        o: ["Primera cita: solo la sigla; citas posteriores: nombre completo sin año.", "Todas las citas: nombre completo, sigla, título y URL, aunque se repitan.", "Primera cita: nombre completo en nota al pie; citas posteriores sin atribución."],
+        e: "El ejemplo usa “Universidad Católica del Norte [UCN]” la primera vez y “UCN” en las siguientes."
+      }
+    ];
+
+    const $ = id => document.getElementById(id);
+    let questions = [];
+    let answers = [];
+    let index = 0;
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function start() {
+      const amount = Number($("amount").value);
+      questions = shuffle(bank).slice(0, amount).map(item => ({
+        ...item,
+        choices: shuffle([item.a, ...item.o])
+      }));
+      answers = Array(questions.length).fill(null);
+      index = 0;
+      $("setup").classList.add("hidden");
+      $("results").classList.add("hidden");
+      $("quiz").classList.remove("hidden");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function render() {
+      const item = questions[index];
+      $("counter").textContent = `Pregunta ${index + 1} de ${questions.length}`;
+      $("answered").textContent = `${answers.filter(Boolean).length} respondidas`;
+      $("progressBar").style.width = `${((index + 1) / questions.length) * 100}%`;
+      $("category").textContent = item.c;
+      $("questionText").textContent = item.q;
+      $("notice").textContent = "";
+      $("options").innerHTML = "";
+
+      item.choices.forEach((choice, choiceIndex) => {
+        const label = document.createElement("label");
+        label.className = "option";
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "choice";
+        input.value = choice;
+        input.checked = answers[index] === choice;
+        input.addEventListener("change", () => {
+          answers[index] = choice;
+          $("answered").textContent = `${answers.filter(Boolean).length} respondidas`;
+          $("notice").textContent = "";
+        });
+        const text = document.createElement("span");
+        text.textContent = `${String.fromCharCode(65 + choiceIndex)}. ${choice}`;
+        label.append(input, text);
+        $("options").appendChild(label);
+      });
+
+      $("prevBtn").disabled = index === 0;
+      $("nextBtn").classList.toggle("hidden", index === questions.length - 1);
+      $("finishBtn").classList.toggle("hidden", index !== questions.length - 1);
+    }
+
+    function move(step) {
+      index += step;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function finish() {
+      const missing = answers.filter(answer => answer === null).length;
+      if (missing) {
+        $("notice").textContent = `Aún faltan ${missing} pregunta${missing === 1 ? "" : "s"}. Puedes volver con “Anterior”.`;
+        return;
+      }
+
+      const correct = questions.reduce((sum, item, i) => sum + Number(answers[i] === item.a), 0);
+      const pct = Math.round((correct / questions.length) * 100);
+      const epistemology = questions.map((q, i) => ({ q, i })).filter(x => !x.q.c.startsWith("APA"));
+      const apa = questions.map((q, i) => ({ q, i })).filter(x => x.q.c.startsWith("APA"));
+      const epOk = epistemology.filter(x => answers[x.i] === x.q.a).length;
+      const apaOk = apa.filter(x => answers[x.i] === x.q.a).length;
+
+      $("score").textContent = `${correct}/${questions.length} · ${pct}%`;
+      if (pct >= 90) {
+        $("resultTitle").textContent = "Dominio sólido";
+        $("resultMessage").textContent = "Distingues autores, métodos y reglas incluso en situaciones de aplicación.";
+      } else if (pct >= 70) {
+        $("resultTitle").textContent = "Buen avance";
+        $("resultMessage").textContent = "La base está clara; revisa las diferencias finas señaladas debajo.";
+      } else if (pct >= 50) {
+        $("resultTitle").textContent = "Comprensión en desarrollo";
+        $("resultMessage").textContent = "Conviene repasar los contrastes entre enfoques antes de un nuevo intento.";
+      } else {
+        $("resultTitle").textContent = "Toca reforzar";
+        $("resultMessage").textContent = "Lee las explicaciones y vuelve a intentarlo con preguntas mezcladas.";
+      }
+
+      const parts = [];
+      if (epistemology.length) parts.push(`<span>Epistemología: <strong>${epOk}/${epistemology.length}</strong></span>`);
+      if (apa.length) parts.push(`<span>APA 7: <strong>${apaOk}/${apa.length}</strong></span>`);
+      $("breakdown").innerHTML = parts.join("");
+
+      $("review").innerHTML = "";
+      questions.forEach((item, i) => {
+        const ok = answers[i] === item.a;
+        const card = document.createElement("article");
+        card.className = `review-card ${ok ? "correct" : "incorrect"}`;
+        const status = document.createElement("span");
+        status.className = "tag";
+        status.textContent = `${i + 1}. ${ok ? "Correcta" : "Por revisar"} · ${item.c}`;
+        const title = document.createElement("h3");
+        title.textContent = item.q;
+        const chosen = document.createElement("p");
+        chosen.className = ok ? "answer-ok" : "answer-bad";
+        chosen.textContent = `Tu respuesta: ${answers[i]}`;
+        const right = document.createElement("p");
+        right.className = "answer-ok";
+        right.textContent = `Respuesta fundamentada: ${item.a}`;
+        const explanation = document.createElement("p");
+        explanation.className = "explanation";
+        explanation.textContent = item.e;
+        card.append(status, title, chosen);
+        if (!ok) card.appendChild(right);
+        card.appendChild(explanation);
+        $("review").appendChild(card);
+      });
+
+      $("quiz").classList.add("hidden");
+      $("results").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $("startBtn").addEventListener("click", start);
+    $("prevBtn").addEventListener("click", () => move(-1));
+    $("nextBtn").addEventListener("click", () => move(1));
+    $("finishBtn").addEventListener("click", finish);
+    $("restartBtn").addEventListener("click", () => {
+      $("results").classList.add("hidden");
+      $("setup").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
